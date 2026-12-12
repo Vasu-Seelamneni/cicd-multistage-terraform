@@ -1,0 +1,652 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Groww - Invest in Stocks, Mutual Funds, SIP & FDs";
+    Layout = null; // Set to null to use this full-page template, or remove to use your _Layout.cshtml
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        groww: {
+                            primary: '#00D09C',
+                            dark: '#0f172a',
+                            light: '#F8F9FA',
+                            textDark: '#222222',
+                            textGray: '#767676',
+                            emeraldBg: '#E6FAF4',
+                            borderLight: '#ECEFF1'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Bootstrap Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-white text-groww-textDark antialiased">
+
+    <!-- TOP BAR / HEADER -->
+    <header class="sticky top-0 z-50 bg-white border-b border-groww-borderLight shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo & Nav Links -->
+                <div class="flex items-center space-x-8">
+                    <a href="#" class="flex items-center space-x-2">
+                        <div class="w-9 h-9 bg-groww-primary rounded-full flex items-center justify-center shadow-md shadow-groww-primary/20">
+                            <span class="text-white font-extrabold text-lg">G</span>
+                        </div>
+                        <span class="text-2xl font-extrabold tracking-tight text-groww-dark flex items-center">
+                            Groww<span class="text-groww-primary">.</span>
+                        </span>
+                    </a>
+                    <nav class="hidden md:flex space-x-6 text-[15px] font-medium text-groww-textGray">
+                        <a href="#explore" class="hover:text-groww-primary transition">Explore</a>
+                        <a href="#investments" class="hover:text-groww-primary transition">Investments</a>
+                        <a href="#calculator" class="hover:text-groww-primary transition">SIP Calculator</a>
+                        <a href="#features" class="hover:text-groww-primary transition">Why Us</a>
+                    </nav>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden lg:flex flex-1 max-w-md mx-8 relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-groww-textGray">
+                        <i class="bi bi-search text-lg"></i>
+                    </span>
+                    <input type="text" placeholder="What are you looking for today? (e.g. Tata, Mutual Funds, SIP)"
+                           class="w-full bg-groww-light border border-groww-borderLight rounded-full py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-groww-primary focus:border-groww-primary transition placeholder-groww-textGray/70">
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="flex items-center space-x-4">
+                    <a href="/Account/Login" class="text-[15px] font-semibold text-groww-dark hover:text-groww-primary px-4 py-2 transition hidden sm:inline-block">
+                        Login/Register
+                    </a>
+                    <a href="/Account/Register" class="bg-groww-primary hover:bg-[#00B887] text-white text-[15px] font-semibold px-6 py-2.5 rounded-lg shadow-lg shadow-groww-primary/20 hover:shadow-groww-primary/30 transition transform hover:-translate-y-[1px]">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE MARKET TICKER -->
+    <section class="bg-groww-light border-b border-groww-borderLight py-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center space-x-4 overflow-x-auto hide-scrollbar whitespace-nowrap text-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-groww-textGray mr-2 flex items-center">
+                    <span class="w-2 h-2 bg-groww-primary rounded-full animate-ping mr-2"></span> Markets Live
+                </span>
+                <div class="flex space-x-4">
+                    <div class="bg-white border border-groww-borderLight px-3 py-1.5 rounded-lg flex items-center space-x-2">
+                        <span class="font-medium text-groww-dark">NIFTY 50</span>
+                        <span class="text-groww-dark font-semibold">24,857.30</span>
+                        <span class="text-groww-primary text-xs font-medium"><i class="bi bi-caret-up-fill"></i> +121.20 (0.49%)</span>
+                    </div>
+                    <div class="bg-white border border-groww-borderLight px-3 py-1.5 rounded-lg flex items-center space-x-2">
+                        <span class="font-medium text-groww-dark">SENSEX</span>
+                        <span class="text-groww-dark font-semibold">81,424.10</span>
+                        <span class="text-groww-primary text-xs font-medium"><i class="bi bi-caret-up-fill"></i> +415.80 (0.51%)</span>
+                    </div>
+                    <div class="bg-white border border-groww-borderLight px-3 py-1.5 rounded-lg flex items-center space-x-2">
+                        <span class="font-medium text-groww-dark">BANK NIFTY</span>
+                        <span class="text-groww-dark font-semibold">51,499.30</span>
+                        <span class="text-red-500 text-xs font-medium"><i class="bi bi-caret-down-fill"></i> -83.15 (0.16%)</span>
+                    </div>
+                    <div class="bg-white border border-groww-borderLight px-3 py-1.5 rounded-lg flex items-center space-x-2">
+                        <span class="font-medium text-groww-dark">NIFTY NEXT 50</span>
+                        <span class="text-groww-dark font-semibold">73,114.65</span>
+                        <span class="text-groww-primary text-xs font-medium"><i class="bi bi-caret-up-fill"></i> +290.40 (0.40%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="lg:col-span-7 text-left space-y-6">
+                    <div class="inline-flex items-center space-x-2 bg-groww-emeraldBg px-3.5 py-1.5 rounded-full text-groww-primary font-semibold text-sm">
+                        <i class="bi bi-shield-check-fill"></i>
+                        <span>Trusted by 45 Million+ Investors</span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-groww-dark tracking-tight leading-tight">
+                        All investing <br class="hidden sm:inline">
+                        in <span class="text-groww-primary underline decoration-wavy decoration-2 underline-offset-8">one single place</span>.
+                    </h1>
+                    <p class="text-lg text-groww-textGray max-w-xl leading-relaxed">
+                        Stocks, Mutual Funds, SIPs, IPOs, FDs, and US Stocks. Fast, paperless onboarding with zero account opening charges.
+                    </p>
+
+                    <!-- Hero Call to Actions -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <a href="/Account/Register" class="bg-groww-primary hover:bg-[#00B887] text-white text-lg font-semibold px-8 py-4 rounded-xl text-center shadow-xl shadow-groww-primary/20 hover:shadow-groww-primary/30 transition transform hover:-translate-y-[2px]">
+                            Get Started For Free
+                        </a>
+                        <a href="#calculator" class="border border-groww-borderLight hover:bg-groww-light text-groww-dark text-lg font-semibold px-8 py-4 rounded-xl text-center transition flex items-center justify-center space-x-2">
+                            <i class="bi bi-calculator"></i>
+                            <span>Calculate Returns</span>
+                        </a>
+                    </div>
+
+                    <!-- Trust Stats -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-groww-borderLight">
+                        <div>
+                            <div class="text-2xl font-bold text-groww-dark">₹0</div>
+                            <div class="text-xs sm:text-sm text-groww-textGray">Account Opening</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-groww-dark">4.5★</div>
+                            <div class="text-xs sm:text-sm text-groww-textGray">App Rating</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-groww-dark">45M+</div>
+                            <div class="text-xs sm:text-sm text-groww-textGray">Happy Users</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual / Interactive Card Stack -->
+                <div class="lg:col-span-5 relative flex justify-center lg:justify-end">
+                    <div class="relative w-full max-w-[420px]">
+                        <!-- Decorative background glow -->
+                        <div class="absolute -inset-4 bg-groww-primary/10 rounded-[32px] blur-2xl -z-10"></div>
+                        
+                        <!-- Main Groww-style UI Card -->
+                        <div class="bg-white rounded-2xl border border-groww-borderLight shadow-2xl p-6 relative">
+                            <div class="flex justify-between items-center mb-5 pb-4 border-b border-groww-borderLight">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 rounded-full bg-groww-primary"></div>
+                                    <span class="font-bold text-groww-dark text-sm">Invest in Mutual Funds</span>
+                                </div>
+                                <span class="bg-groww-emeraldBg text-groww-primary text-xs font-semibold px-2 py-1 rounded">Direct Plan</span>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-bold text-base text-groww-dark">India Growth Fund Direct</h4>
+                                        <p class="text-xs text-groww-textGray">Equity · Large Cap · High Risk</p>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">IG</div>
+                                </div>
+
+                                <div class="flex items-baseline space-x-2">
+                                    <span class="text-3xl font-extrabold text-groww-dark">18.42%</span>
+                                    <span class="text-xs font-semibold text-groww-textGray">3Y Annualised</span>
+                                </div>
+
+                                <!-- Mini Sparkline SVG -->
+                                <div class="h-20 w-full pt-2">
+                                    <svg class="w-full h-full text-groww-primary" viewBox="0 0 100 30" fill="none" preserveAspectRatio="none">
+                                        <path d="M0,25 Q15,20 25,23 T50,15 T75,10 T100,2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                        <path d="M0,25 Q15,20 25,23 T50,15 T75,10 T100,2 L100,30 L0,30 Z" fill="url(#grad)" opacity="0.15" />
+                                        <defs>
+                                            <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" stop-color="#00D09C" />
+                                                <stop offset="100%" stop-color="#FFFFFF" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-3">
+                                    <button class="border border-groww-borderLight hover:bg-groww-light font-semibold text-sm py-2.5 rounded-lg text-groww-dark transition">
+                                        One-Time
+                                    </button>
+                                    <button class="bg-groww-primary hover:bg-[#00B887] text-white font-semibold text-sm py-2.5 rounded-lg transition shadow-md shadow-groww-primary/10">
+                                        Start SIP
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Micro-Card 1 -->
+                        <div class="absolute -bottom-6 -left-8 bg-white border border-groww-borderLight rounded-xl shadow-xl p-3 flex items-center space-x-3 max-w-[190px] animate-bounce-slow">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-groww-primary">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-groww-textGray">Top Gainer Today</div>
+                                <div class="text-xs font-bold text-groww-dark">Tata Motors +4.2%</div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Micro-Card 2 -->
+                        <div class="absolute -top-6 -right-6 bg-white border border-groww-borderLight rounded-xl shadow-xl p-3 flex items-center space-x-3 max-w-[180px]">
+                            <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-groww-textGray">SIP Starting at</div>
+                                <div class="text-xs font-bold text-groww-dark">₹100 / month</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS GRID SECTION -->
+    <section id="explore" class="py-16 bg-groww-light border-y border-groww-borderLight">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-3xl font-extrabold text-groww-dark">Invest in what you want</h2>
+                <p class="text-groww-textGray mt-3 text-[15px]">Simple, fast, and secure wealth building for every financial goal.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                <!-- Product 1: Stocks -->
+                <div class="bg-white p-6 rounded-2xl border border-groww-borderLight hover:border-groww-primary/40 hover:shadow-lg transition-all group duration-300">
+                    <div class="w-12 h-12 bg-emerald-50 text-groww-primary rounded-xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-groww-dark mb-1">Stocks</h3>
+                    <p class="text-xs text-groww-textGray mb-4">Direct equity, intra-day, IPOs & F&O</p>
+                    <a href="#" class="text-xs font-semibold text-groww-primary flex items-center space-x-1 group-hover:underline">
+                        <span>Invest now</span> <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Product 2: Mutual Funds -->
+                <div class="bg-white p-6 rounded-2xl border border-groww-borderLight hover:border-groww-primary/40 hover:shadow-lg transition-all group duration-300">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-groww-dark mb-1">Mutual Funds</h3>
+                    <p class="text-xs text-groww-textGray mb-4">Over 5,000+ Direct Mutual Funds</p>
+                    <a href="#" class="text-xs font-semibold text-blue-500 flex items-center space-x-1 group-hover:underline">
+                        <span>Explore Funds</span> <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Product 3: US Stocks -->
+                <div class="bg-white p-6 rounded-2xl border border-groww-borderLight hover:border-groww-primary/40 hover:shadow-lg transition-all group duration-300">
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                        <i class="bi bi-globe2"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-groww-dark mb-1">US Stocks</h3>
+                    <p class="text-xs text-groww-textGray mb-4">Invest in Apple, Tesla, Amazon & more</p>
+                    <a href="#" class="text-xs font-semibold text-indigo-500 flex items-center space-x-1 group-hover:underline">
+                        <span>Invest in US</span> <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Product 4: Fixed Deposits -->
+                <div class="bg-white p-6 rounded-2xl border border-groww-borderLight hover:border-groww-primary/40 hover:shadow-lg transition-all group duration-300">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                        <i class="bi bi-safe2-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-groww-dark mb-1">Fixed Deposits</h3>
+                    <p class="text-xs text-groww-textGray mb-4">Up to 8.5% p.a. guaranteed returns</p>
+                    <a href="#" class="text-xs font-semibold text-amber-500 flex items-center space-x-1 group-hover:underline">
+                        <span>Check Rates</span> <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Product 5: Gold & Bonds -->
+                <div class="bg-white p-6 rounded-2xl border border-groww-borderLight hover:border-groww-primary/40 hover:shadow-lg transition-all group duration-300">
+                    <div class="w-12 h-12 bg-yellow-50 text-yellow-600 rounded-xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                        <i class="bi bi-coin"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-groww-dark mb-1">Gold & Bonds</h3>
+                    <p class="text-xs text-groww-textGray mb-4">Sovereign Gold Bonds & Digital Gold</p>
+                    <a href="#" class="text-xs font-semibold text-yellow-600 flex items-center space-x-1 group-hover:underline">
+                        <span>View Bonds</span> <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE TOP STOCKS & GAINERS -->
+    <section id="investments" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-groww-dark">Most Bought on Groww</h2>
+                    <p class="text-groww-textGray text-sm mt-1">Real-time trending companies and investment opportunities</p>
+                </div>
+                <a href="#" class="text-groww-primary font-semibold text-sm hover:underline mt-2 sm:mt-0">View all stocks <i class="bi bi-chevron-right text-xs"></i></a>
+            </div>
+
+            <!-- Stock Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Stock 1 -->
+                <div class="bg-white p-5 rounded-xl border border-groww-borderLight hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center font-bold text-red-600 text-sm">TATA</div>
+                        <span class="text-xs font-medium text-groww-textGray bg-groww-light px-2 py-1 rounded">Automobile</span>
+                    </div>
+                    <h4 class="font-bold text-groww-dark text-base">Tata Motors Ltd.</h4>
+                    <div class="mt-2 flex items-baseline space-x-2">
+                        <span class="text-lg font-bold text-groww-dark">₹924.60</span>
+                        <span class="text-xs font-semibold text-groww-primary">+₹22.40 (2.48%)</span>
+                    </div>
+                </div>
+
+                <!-- Stock 2 -->
+                <div class="bg-white p-5 rounded-xl border border-groww-borderLight hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center font-bold text-blue-600 text-sm">RELI</div>
+                        <span class="text-xs font-medium text-groww-textGray bg-groww-light px-2 py-1 rounded">Energy</span>
+                    </div>
+                    <h4 class="font-bold text-groww-dark text-base">Reliance Industries</h4>
+                    <div class="mt-2 flex items-baseline space-x-2">
+                        <span class="text-lg font-bold text-groww-dark">₹2,488.10</span>
+                        <span class="text-xs font-semibold text-groww-primary">+₹31.25 (1.27%)</span>
+                    </div>
+                </div>
+
+                <!-- Stock 3 -->
+                <div class="bg-white p-5 rounded-xl border border-groww-borderLight hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center font-bold text-orange-600 text-sm">HDFC</div>
+                        <span class="text-xs font-medium text-groww-textGray bg-groww-light px-2 py-1 rounded">Banking</span>
+                    </div>
+                    <h4 class="font-bold text-groww-dark text-base">HDFC Bank Ltd.</h4>
+                    <div class="mt-2 flex items-baseline space-x-2">
+                        <span class="text-lg font-bold text-groww-dark">₹1,642.00</span>
+                        <span class="text-xs font-semibold text-red-500">-₹6.15 (0.37%)</span>
+                    </div>
+                </div>
+
+                <!-- Stock 4 -->
+                <div class="bg-white p-5 rounded-xl border border-groww-borderLight hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center font-bold text-indigo-600 text-sm">INFY</div>
+                        <span class="text-xs font-medium text-groww-textGray bg-groww-light px-2 py-1 rounded">IT Services</span>
+                    </div>
+                    <h4 class="font-bold text-groww-dark text-base">Infosys Ltd.</h4>
+                    <div class="mt-2 flex items-baseline space-x-2">
+                        <span class="text-lg font-bold text-groww-dark">₹1,822.45</span>
+                        <span class="text-xs font-semibold text-groww-primary">+₹18.80 (1.04%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE SIP CALCULATOR SECTION -->
+    <section id="calculator" class="py-16 bg-groww-light border-y border-groww-borderLight">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-3xl font-extrabold text-groww-dark">SIP Return Calculator</h2>
+                <p class="text-groww-textGray mt-2 text-[15px]">Calculate how small regular monthly investments grow over time.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-groww-borderLight shadow-xl overflow-hidden max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12">
+                <!-- Calculator Controls -->
+                <div class="md:col-span-7 p-6 sm:p-8 space-y-6">
+                    <!-- Monthly Investment -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-groww-textGray">Monthly Investment</span>
+                            <span class="text-base font-bold text-groww-primary bg-groww-emeraldBg px-3 py-1 rounded-md">₹<span id="sipAmountVal">5,000</span></span>
+                        </div>
+                        <input type="range" id="sipAmountRange" min="500" max="100000" step="500" value="5000"
+                               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#00D09C]">
+                        <div class="flex justify-between text-xs text-groww-textGray mt-1">
+                            <span>₹500</span>
+                            <span>₹1,00,000</span>
+                        </div>
+                    </div>
+
+                    <!-- Expected Return Rate -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-groww-textGray">Expected Return Rate (p.a.)</span>
+                            <span class="text-base font-bold text-groww-primary bg-groww-emeraldBg px-3 py-1 rounded-md"><span id="sipRateVal">12</span>%</span>
+                        </div>
+                        <input type="range" id="sipRateRange" min="1" max="30" step="0.5" value="12"
+                               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#00D09C]">
+                        <div class="flex justify-between text-xs text-groww-textGray mt-1">
+                            <span>1%</span>
+                            <span>30%</span>
+                        </div>
+                    </div>
+
+                    <!-- Time Period -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-groww-textGray">Time Period</span>
+                            <span class="text-base font-bold text-groww-primary bg-groww-emeraldBg px-3 py-1 rounded-md"><span id="sipYearsVal">10</span> Years</span>
+                        </div>
+                        <input type="range" id="sipYearsRange" min="1" max="40" step="1" value="10"
+                               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#00D09C]">
+                        <div class="flex justify-between text-xs text-groww-textGray mt-1">
+                            <span>1 Yr</span>
+                            <span>40 Yrs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator Results Display -->
+                <div class="md:col-span-5 bg-[#0A192F] text-white p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-6 border-b border-white/10 pb-3">Estimated Wealth</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-xs text-gray-400">Invested Amount</p>
+                                <p class="text-xl font-bold" id="resInvested">₹6,00,000</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Est. Returns</p>
+                                <p class="text-xl font-bold text-groww-primary" id="resEstReturns">₹5,61,695</p>
+                            </div>
+                            <div class="pt-3 border-t border-white/10">
+                                <p class="text-xs text-gray-400">Total Value</p>
+                                <p class="text-2xl sm:text-3xl font-extrabold text-white" id="resTotal">₹11,61,695</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <a href="/Account/Register" class="block w-full text-center bg-groww-primary hover:bg-[#00B887] text-white font-bold py-3.5 rounded-xl transition">
+                            Start This SIP Now
+                        </a>
+                        <p class="text-[10px] text-gray-400 text-center mt-2">Calculations are based on projected annualised compound growth.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST & SECURITY FEATURES -->
+    <section id="features" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <div class="flex space-x-4">
+                    <div class="w-12 h-12 shrink-0 bg-groww-emeraldBg rounded-2xl flex items-center justify-center text-groww-primary text-xl">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-groww-dark mb-1">100% Safe & Secure</h3>
+                        <p class="text-sm text-groww-textGray">SEBI registered, ISO 27001 certified encryption, and CDSL depository participant.</p>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="w-12 h-12 shrink-0 bg-groww-emeraldBg rounded-2xl flex items-center justify-center text-groww-primary text-xl">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-groww-dark mb-1">Zero Hidden Charges</h3>
+                        <p class="text-sm text-groww-textGray">No annual maintenance charges (AMC) for life. Transparent fee structure with no surprises.</p>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="w-12 h-12 shrink-0 bg-groww-emeraldBg rounded-2xl flex items-center justify-center text-groww-primary text-xl">
+                        <i class="bi bi-chat-left-dots-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-groww-dark mb-1">24/7 Human Support</h3>
+                        <p class="text-sm text-groww-textGray">Dedicated investment helpline, live chat, and support ticket resolutions within minutes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div class="bg-[#0A192F] text-white rounded-3xl p-8 sm:p-12 relative overflow-hidden text-center">
+            <div class="absolute -top-24 -left-24 w-64 h-64 bg-groww-primary/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-groww-primary/10 rounded-full blur-3xl"></div>
+
+            <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Ready to start investing?</h2>
+                <p class="text-gray-300 text-base sm:text-lg">Join 45 million+ investors on Groww today. It takes less than 5 minutes to open your account.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+                    <a href="/Account/Register" class="bg-groww-primary hover:bg-[#00B887] text-white font-bold px-8 py-3.5 rounded-xl transition text-center shadow-lg shadow-groww-primary/20">
+                        Sign Up Now
+                    </a>
+                    <a href="#" class="border border-white/20 hover:bg-white/10 text-white font-semibold px-8 py-3.5 rounded-xl transition text-center">
+                        Explore Stocks First
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-groww-light border-t border-groww-borderLight pt-16 pb-12 text-sm text-groww-textGray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+                <div class="col-span-2 space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-groww-primary rounded-full flex items-center justify-center">
+                            <span class="text-white font-extrabold text-sm">G</span>
+                        </div>
+                        <span class="text-xl font-extrabold tracking-tight text-groww-dark">Groww</span>
+                    </div>
+                    <p class="text-xs leading-relaxed max-w-sm">
+                        Groww is an intuitive financial services platform built to democratize wealth building across stocks, mutual funds, and digital assets.
+                    </p>
+                    <div class="flex space-x-4 text-lg">
+                        <a href="#" class="hover:text-groww-primary"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="hover:text-groww-primary"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="hover:text-groww-primary"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="hover:text-groww-primary"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-groww-dark mb-4">Products</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#" class="hover:text-groww-primary">Stocks</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Mutual Funds</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">US Stocks</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Fixed Deposits</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">SIP Calculator</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-groww-dark mb-4">Groww</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#" class="hover:text-groww-primary">About Us</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Pricing</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Blog & News</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Careers</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Press</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-groww-dark mb-4">Support</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#" class="hover:text-groww-primary">Help & Support</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-groww-primary">SEBI Disclosures</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-groww-borderLight pt-8 text-center text-xs space-y-2">
+                <p>© @DateTime.Now.Year Groww Clone Platform. Built with ASP.NET Core Razor Pages.</p>
+                <p class="text-[11px] text-groww-textGray/70 max-w-3xl mx-auto">
+                    Investments in securities market are subject to market risks, read all the related documents carefully before investing. SEBI Registration No. INZ000208032.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SIP CALCULATOR SCRIPT -->
+    <script>
+        const amtRange = document.getElementById('sipAmountRange');
+        const rateRange = document.getElementById('sipRateRange');
+        const yearsRange = document.getElementById('sipYearsRange');
+
+        const amtVal = document.getElementById('sipAmountVal');
+        const rateVal = document.getElementById('sipRateVal');
+        const yearsVal = document.getElementById('sipYearsVal');
+
+        const resInvested = document.getElementById('resInvested');
+        const resEstReturns = document.getElementById('resEstReturns');
+        const resTotal = document.getElementById('resTotal');
+
+        function formatINR(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function calculateSIP() {
+            const P = parseFloat(amtRange.value);
+            const expectedRate = parseFloat(rateRange.value);
+            const years = parseInt(yearsRange.value);
+
+            amtVal.textContent = P.toLocaleString('en-IN');
+            rateVal.textContent = expectedRate;
+            yearsVal.textContent = years;
+
+            const i = (expectedRate / 100) / 12; // Monthly interest rate
+            const n = years * 12; // Total months
+
+            const invested = P * n;
+            
+            // SIP Formula: M = P * [((1 + i)^n - 1) / i] * (1 + i)
+            const total = P * (((Math.pow(1 + i, n) - 1) / i) * (1 + i));
+            const estReturns = Math.max(0, total - invested);
+
+            resInvested.textContent = formatINR(invested);
+            resEstReturns.textContent = formatINR(estReturns);
+            resTotal.textContent = formatINR(total);
+        }
+
+        [amtRange, rateRange, yearsRange].forEach(input => {
+            input.addEventListener('input', calculateSIP);
+        });
+
+        calculateSIP();
+    </script>
+</body>
+</html>
