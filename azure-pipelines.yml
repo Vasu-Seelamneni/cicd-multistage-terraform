@@ -38,3 +38,11 @@ steps:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
     ArtifactName: 'growlandingpageartifact'
     publishLocation: 'Container'
+
+- task: AzureRmWebAppDeployment@5
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'manual-sc-devops'
+    appType: 'webApp'
+    WebAppName: 'creddevwebapp'
+    packageForLinux: '$(Build.ArtifactStagingDirectory)/**/*.zip'
