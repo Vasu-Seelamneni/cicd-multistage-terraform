@@ -1,0 +1,105 @@
+# =============================================================================
+# MULTI-ENVIRONMENT PIPELINE: build once, deploy the same zip to dev, qa and prod
+#
+#   Build --> [ artifact: drop ] --> Deploy_dev --> Deploy_qa --> Deploy_prod
+#
+# Each stage starts only if the one before it succeeded.
+# The web apps must exist first: see 09-Terraform/Azure/WebApp-MultiEnv
+# =============================================================================
+
+trigger:
+- main
+
+# The list of environments. The "each" loop below makes one stage per entry.
+# To add an environment, add it here and in the Terraform "environments" variable.
+parameters:
+- name: environments
+  type: object
+  default:
+  - name: dev
+    dependsOn: Build
+  - name: qa
+    dependsOn: Deploy_dev
+  - name: prod
+    dependsOn: Deploy_qa
+
+variables:
+  project: '**/GrowLandingPage.csproj'
+  buildConfiguration: 'Release'
+  artifactName: 'drop'
+  appNamePrefix: 'credmulti'            # must match appname_prefix in Terraform
+
+stages:
+# -----------------------------------------------------------------------------
+# BUILD: same as pipeline 2
+# -----------------------------------------------------------------------------
+- stage: Build
+  jobs:
+  - job: build
+    displayName: build and save artifact
+    pool:
+      vmImage: 'windows-latest'
+    steps:
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '10.0.x'
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish app as zip
+      inputs:
+        command: 'publish'
+        publishWebProjects: false
+        projects: '$(project)'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+        zipAfterPublish: true
+
+    - task: PublishPipelineArtifact@1
+      displayName: Save zip to pipeline artifact
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifact: '$(artifactName)'
+        publishLocation: 'pipeline'
+
+# -----------------------------------------------------------------------------
+# DEPLOY: this block is written once and repeated for dev, qa and prod.
+# ${{ }} is filled in before the run starts; $( ) is filled in while it runs.
+# -----------------------------------------------------------------------------
+- ${{ each env in parameters.environments }}:
+  - stage: Deploy_${{ env.name }}
+    displayName: Deploy to ${{ env.name }}
+    dependsOn: ${{ env.dependsOn }}
+    condition: succeeded()
+    jobs:
+    # A "deployment" job is a job linked to an Azure DevOps environment. That gives
+    # you deployment history and lets you require an approval (useful for prod).
+    # Unlike a normal job, it does not check out the repo.
+    - deployment: deploy
+      displayName: deploy to ${{ env.name }}
+      environment: ${{ env.name }}      # Pipelines > Environments
+      pool:
+        vmImage: 'windows-latest'
+      strategy:
+        runOnce:                        # deploy one time, no canary or rolling steps
+          deploy:
+            steps:
+            - download: current
+              artifact: '$(artifactName)'
+
+            # No RuntimeStack here: Terraform sets the runtime.
+            - task: AzureRmWebAppDeployment@5
+              displayName: Deploy zip to $(appNamePrefix)-${{ env.name }}
+              inputs:
+                ConnectionType: 'AzureRM'
+                azureSubscription: 'manual-sc-devops'
+                appType: 'webAppLinux'
+                WebAppName: '$(appNamePrefix)-${{ env.name }}'
+                packageForLinux: '$(Pipeline.Workspace)/$(artifactName)/**/*.zip'
+
+            # Open the site and fail the stage if it does not respond,
+            # so a broken dev deployment never reaches qa or prod.
+            - pwsh: |
+                $url = "https://$(appNamePrefix)-${{ env.name }}.azurewebsites.net"
+                $r = Invoke-WebRequest $url -MaximumRetryCount 10 -RetryIntervalSec 15 -TimeoutSec 60
+                Write-Host "$url returned $($r.StatusCode)"
+              displayName: Check the site responds
