@@ -1,0 +1,107 @@
+# =============================================================================
+# MULTI-STAGE PIPELINE: build once, then deploy to Dev
+#
+#   push to main
+#        |
+#        v
+#   Stage 1: Build ----- saves zip ----> [ artifact: drop ]
+#        |                                      |
+#        | (only if Build succeeds)             | downloads zip
+#        v                                      v
+#   Stage 2: DevRelease ----- deploys zip ----> Azure Web App (creddevwebapp)
+#
+# HOW A PIPELINE IS ORGANISED
+#   pipeline > stages > jobs > steps
+#   stage = a major phase (Build, DevRelease)
+#   job   = a group of steps that runs on one agent (a temporary VM)
+#   step  = one action; a "task" is a ready-made step, and @2 is its version
+#
+# WHY WE NEED AN ARTIFACT
+#   Each job gets a brand new Microsoft-hosted agent, which is deleted afterwards.
+#   Files made in Build do not exist in DevRelease, so the zip is stored in
+#   Azure DevOps as an artifact and downloaded again.
+#
+# FOLDERS USED (Azure DevOps fills in these variables)
+#   $(Build.ArtifactStagingDirectory)  empty folder for collecting build output
+#   $(Pipeline.Workspace)              the job's root folder; artifacts land here
+# =============================================================================
+
+# Run automatically on every push to main. Use "trigger: none" for manual runs only.
+trigger:
+- main
+
+# Our own values, reused below as $(name).
+variables:
+  project: '**/GrowLandingPage.csproj'  # ** means "search in any folder"
+  buildConfiguration: 'Release'         # optimised build (Debug is for development)
+  artifactName: 'drop'                  # shared by both stages so the names always match
+
+stages:
+# -----------------------------------------------------------------------------
+# STAGE 1: turn the source code into a zip and save it
+# The repo is checked out automatically at the start of this job.
+# -----------------------------------------------------------------------------
+- stage: Build
+  displayName: Build                    # displayName is the label shown in the Azure DevOps UI
+  jobs:
+  - job: build
+    displayName: build and save artifact
+    pool:
+      vmImage: 'windows-latest'         # OS of the build agent, not of the web app
+    steps:
+    # Step 1: install the .NET SDK. Must match TargetFramework (net10.0) in the .csproj.
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '10.0.x'               # x = latest 10.0 patch
+
+    # Step 2: restore packages, compile, and collect everything the app needs to run.
+    - task: DotNetCoreCLI@2
+      displayName: Publish app as zip
+      inputs:
+        command: 'publish'              # runs "dotnet publish"
+        publishWebProjects: false       # false = use "projects" below, not every web project found
+        projects: '$(project)'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+        zipAfterPublish: true           # zip the output, ready to deploy
+
+    # Step 3: upload the zip so DevRelease can use it.
+    # You can also download it from the run's summary page.
+    - task: PublishPipelineArtifact@1
+      displayName: Save zip to pipeline artifact
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'  # what to upload
+        artifact: '$(artifactName)'                      # name to save it under
+        publishLocation: 'pipeline'     # store in Azure DevOps ('filepath' = a network file share)
+
+# -----------------------------------------------------------------------------
+# STAGE 2: deploy the zip from stage 1 to Dev. Nothing is rebuilt here,
+# so what gets deployed is exactly what was built.
+# -----------------------------------------------------------------------------
+- stage: DevRelease
+  displayName: DevRelease
+  dependsOn: Build                      # wait for the Build stage to finish
+  condition: succeeded()                # run only if Build succeeded
+  jobs:
+  - job: deployment
+    displayName: deploy to dev
+    pool:
+      vmImage: 'windows-latest'         # a new agent, not the one Build used
+    steps:
+    # Step 1: skip the automatic repo checkout. We only need the zip.
+    - checkout: none
+
+    # Step 2: download the artifact to $(Pipeline.Workspace)/drop
+    - download: current                 # current = from this same pipeline run
+      artifact: '$(artifactName)'
+
+    # Step 3: send the zip to Azure App Service.
+    - task: AzureRmWebAppDeployment@5
+      displayName: Deploy zip to Dev web app
+      inputs:
+        ConnectionType: 'AzureRM'              # sign in through a service connection
+        azureSubscription: 'manual-sc-devops'  # its name in Project settings > Service connections
+        appType: 'webAppLinux'                 # must match the app's OS; 'webApp' (Windows) gives a 404 here
+        WebAppName: 'creddevwebapp'            # must already exist; this task does not create it
+        packageForLinux: '$(Pipeline.Workspace)/$(artifactName)/**/*.zip'  # the downloaded zip
+        RuntimeStack: 'DOTNETCORE|10.0'        # sets the app's runtime; keep in step with Terraform
